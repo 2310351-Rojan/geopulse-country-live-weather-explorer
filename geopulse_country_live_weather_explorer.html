@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPulse — Country & Live Weather Explorer</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       STICKY NAVBAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <a href="#explore" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+            GeoPulse
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <a href="#explore" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Explore</a>
+          <a href="#regions" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Regions</a>
+          <a href="#about" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">About</a>
+        </nav>
+
+        <!-- Right Controls: Theme Toggle -->
+        <div class="flex items-center gap-3">
+          <button
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO & SEARCH SECTION
+  ========================================================== -->
+  <section id="explore" class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 pt-12 pb-10 sm:pt-16 sm:pb-14 border-b border-slate-200/60 dark:border-slate-800/60">
+    <!-- Subtle Decorative Blobs -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-indigo-400/10 dark:bg-indigo-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cyan-400/10 dark:bg-cyan-500/10 blur-3xl"></div>
+
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100/80 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold tracking-wide uppercase mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Live Global Country & Weather Data
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
+        Explore Every Nation &amp; Its <span class="bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">Live Weather</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 mb-8">
+        Search any country to inspect demographics, capitals, currencies, languages, and real-time meteorological forecasts in one sleek interface.
+      </p>
+
+      <!-- Search Bar -->
+      <form id="searchForm" class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3 mb-6">
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search for a country (e.g., Bangladesh, Japan, Switzerland)..."
+            autocomplete="off"
+            class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300/90 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <button
+          type="submit"
+          class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2"
+        >
+          <span>Search</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Quick-Search Suggestion Chips -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+        <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">Popular:</span>
+        <button type="button" data-quick-search="Bangladesh" class="quick-chip px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-sm">
+          🇧🇩 Bangladesh
+        </button>
+        <button type="button" data-quick-search="Japan" class="quick-chip px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-sm">
+          🇯🇵 Japan
+        </button>
+        <button type="button" data-quick-search="Switzerland" class="quick-chip px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-sm">
+          🇨🇭 Switzerland
+        </button>
+        <button type="button" data-quick-search="Brazil" class="quick-chip px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-sm">
+          🇧🇷 Brazil
+        </button>
+        <button type="button" data-quick-search="Canada" class="quick-chip px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-sm">
+          🇨🇦 Canada
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN CONTENT: REGION FILTERS & COUNTRY GRID
+  ========================================================== -->
+  <main id="regions" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Filter Bar & Result Count -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <!-- Region Filter Pills -->
+      <div id="regionFilters" class="flex flex-wrap items-center gap-2">
+        <button type="button" data-region="All" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">All</button>
+        <button type="button" data-region="Asia" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">Asia</button>
+        <button type="button" data-region="Europe" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">Europe</button>
+        <button type="button" data-region="Americas" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">Americas</button>
+        <button type="button" data-region="Africa" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">Africa</button>
+        <button type="button" data-region="Oceania" class="region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">Oceania</button>
+      </div>
+
+      <!-- Result Count Badge -->
+      <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+        <span id="dataSourceBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition">
+          <!-- Populated dynamically -->
+        </span>
+        <span id="resultCountBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          Loading countries...
+        </span>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton Grid -->
+    <div id="loadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Empty / Error State -->
+    <div id="statusMessage" class="hidden max-w-md mx-auto text-center py-16 px-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div id="statusIcon" class="text-5xl mb-4">🌍</div>
+      <h3 id="statusTitle" class="font-display text-xl font-bold text-slate-900 dark:text-white mb-2">No countries found</h3>
+      <p id="statusDesc" class="text-sm text-slate-600 dark:text-slate-400 mb-6">Try adjusting your search query or selecting a different region.</p>
+      <button id="resetFiltersBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+        Reset Filters
+      </button>
+    </div>
+
+    <!-- Country Cards Grid -->
+    <div id="countriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Country cards injected here -->
+    </div>
+
+    <!-- Load More Button (for browsing All) -->
+    <div id="loadMoreContainer" class="hidden mt-10 text-center">
+      <button id="loadMoreBtn" type="button" class="px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-slate-800 dark:text-slate-200 font-semibold text-sm shadow-sm transition">
+        Show More Countries
+      </button>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer id="about" class="mt-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Brand & Description -->
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <span class="font-display font-extrabold text-lg text-slate-900 dark:text-white">GeoPulse</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            A modern country &amp; live weather explorer built to deliver fast, accurate geopolitical insights and real-time meteorological forecasts for every nation.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-900 dark:text-white mb-3">Quick Links</h4>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <li><a href="#explore" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Search Countries</a></li>
+            <li><a href="#regions" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Browse by Region</a></li>
+            <li><a href="#about" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">About GeoPulse</a></li>
+          </ul>
+        </div>
+
+        <!-- API Attributions -->
+        <div>
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-900 dark:text-white mb-3">Data Sources</h4>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <li>
+              Country Data:
+              <a href="https://restcountries.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">REST Countries API v3.1</a>
+            </li>
+            <li>
+              Live Weather:
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Open-Meteo Weather API</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <p>&copy; <span id="currentYear"></span> GeoPulse Explorer. All rights reserved.</p>
+        <p>Crafted with Tailwind CSS &amp; Vanilla JavaScript.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       COUNTRY DETAILS & LIVE WEATHER MODAL
+  ========================================================== -->
+  <div
+    id="weatherModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalCountryName"
+    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+  >
+    <div id="modalPanel" class="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="modalFlag" src="" alt="Country flag" class="w-10 h-7 object-cover rounded-md shadow-sm border border-slate-200 dark:border-slate-700 shrink-0" />
+          <div class="min-w-0">
+            <h2 id="modalCountryName" class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">Country Name</h2>
+            <p id="modalSubregion" class="text-xs text-slate-500 dark:text-slate-400 truncate">Region • Subregion</p>
+          </div>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 max-h-[80vh] overflow-y-auto space-y-6">
+        <!-- Extended Country Overview -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">Capital</p>
+            <p id="modalCapital" class="text-sm font-semibold text-slate-900 dark:text-white truncate">—</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">Population</p>
+            <p id="modalPopulation" class="text-sm font-semibold text-slate-900 dark:text-white truncate">—</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">Currency</p>
+            <p id="modalCurrency" class="text-sm font-semibold text-slate-900 dark:text-white truncate">—</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">Languages</p>
+            <p id="modalLanguages" class="text-sm font-semibold text-slate-900 dark:text-white truncate">—</p>
+          </div>
+        </div>
+
+        <!-- Live Weather Section -->
+        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-cyan-700 text-white p-5 sm:p-6 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span id="weatherSourceTag" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-100">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Live Weather Forecast
+              </span>
+              <h3 id="weatherLocationTitle" class="font-display text-lg font-bold mt-0.5">Capital Weather</h3>
+            </div>
+
+            <!-- °C / °F Toggle -->
+            <div class="inline-flex items-center rounded-xl bg-white/15 p-1 backdrop-blur-sm">
+              <button id="unitCBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 transition">°C</button>
+              <button id="unitFBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition">°F</button>
+            </div>
+          </div>
+
+          <!-- Weather Loading State -->
+          <div id="weatherLoading" class="py-10 flex flex-col items-center justify-center text-center">
+            <div class="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin mb-3"></div>
+            <p class="text-sm text-indigo-100">Fetching live weather data from Open-Meteo...</p>
+          </div>
+
+          <!-- Weather Error State -->
+          <div id="weatherError" class="hidden py-8 text-center">
+            <p class="text-3xl mb-2">⚠️</p>
+            <p id="weatherErrorText" class="text-sm text-indigo-100 mb-4">Unable to load live weather data right now.</p>
+            <button id="retryWeatherBtn" type="button" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition">
+              Retry Weather Fetch
+            </button>
+          </div>
+
+          <!-- Weather Content -->
+          <div id="weatherContent" class="hidden space-y-5">
+            <!-- Current Weather Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/10 rounded-2xl p-4 backdrop-blur-sm">
+              <div class="flex items-center gap-4">
+                <div id="weatherEmoji" class="text-5xl select-none">☀️</div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span id="weatherTemp" class="font-display text-4xl sm:text-5xl font-extrabold">--°</span>
+                    <span id="weatherCondition" class="text-sm sm:text-base font-medium text-indigo-100">Clear sky</span>
+                  </div>
+                  <p id="weatherFeelsLike" class="text-xs text-indigo-200 mt-1">Feels like --° • Timezone: --</p>
+                </div>
+              </div>
+              <div class="text-left sm:text-right text-xs text-indigo-100 space-y-1">
+                <p id="weatherDayNight" class="font-semibold">Daytime</p>
+                <p id="weatherCoords" class="opacity-80">Lat: --, Lon: --</p>
+              </div>
+            </div>
+
+            <!-- Weather Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p class="text-xs text-indigo-200">Humidity</p>
+                <p id="weatherHumidity" class="text-lg font-bold mt-0.5">--%</p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p class="text-xs text-indigo-200">Wind Speed</p>
+                <p id="weatherWind" class="text-lg font-bold mt-0.5">-- km/h</p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p class="text-xs text-indigo-200">Pressure</p>
+                <p id="weatherPressure" class="text-lg font-bold mt-0.5">-- hPa</p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-3 backdrop-blur-sm">
+                <p class="text-xs text-indigo-200">Precipitation</p>
+                <p id="weatherPrecip" class="text-lg font-bold mt-0.5">-- mm</p>
+              </div>
+            </div>
+
+            <!-- 5-Day Forecast Strip -->
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-2.5">5-Day Forecast</h4>
+              <div id="forecastStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <!-- Forecast cards injected dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+  ========================================================== -->
+  <script>
+    /**
+     * GeoPulse — Country & Live Weather Explorer
+     * Uses REST Countries API v3.1 & Open-Meteo API with resilient fallback support
+     * for sandboxed preview environments or offline usage.
+     */
+
+    // --- API Endpoints ---
+    const REST_COUNTRIES_ALL_URL =
+      'https://restcountries.com/v3.1/all?fields=name,flags,population,capital,region,subregion,languages,currencies,latlng,capitalInfo';
+    const REST_COUNTRIES_INDEPENDENT_URL =
+      'https://restcountries.com/v3.1/independent?status=true&fields=name,flags,population,capital,region,subregion,languages,currencies,latlng,capitalInfo';
+    const REST_COUNTRIES_NAME_URL = 'https://restcountries.com/v3.1/name/';
+
+    // --- Built-in Fallback Dataset (used only if live REST Countries API is blocked/unreachable) ---
+    const FALLBACK_COUNTRIES = [
+      { name: { common: 'Bangladesh', official: "People's Republic of Bangladesh" }, flags: { png: 'https://flagcdn.com/w640/bd.png', svg: 'https://flagcdn.com/bd.svg' }, population: 171186372, capital: ['Dhaka'], region: 'Asia', subregion: 'Southern Asia', languages: { ben: 'Bengali' }, currencies: { BDT: { name: 'Bangladeshi taka', symbol: '৳' } }, latlng: [24, 90], capitalInfo: { latlng: [23.81, 90.41] } },
+      { name: { common: 'Japan', official: 'Japan' }, flags: { png: 'https://flagcdn.com/w640/jp.png', svg: 'https://flagcdn.com/jp.svg' }, population: 124516650, capital: ['Tokyo'], region: 'Asia', subregion: 'Eastern Asia', languages: { jpn: 'Japanese' }, currencies: { JPY: { name: 'Japanese yen', symbol: '¥' } }, latlng: [36, 138], capitalInfo: { latlng: [35.68, 139.75] } },
+      { name: { common: 'Switzerland', official: 'Swiss Confederation' }, flags: { png: 'https://flagcdn.com/w640/ch.png', svg: 'https://flagcdn.com/ch.svg' }, population: 8888093, capital: ['Bern'], region: 'Europe', subregion: 'Western Europe', languages: { deu: 'German', fra: 'French', ita: 'Italian' }, currencies: { CHF: { name: 'Swiss franc', symbol: 'Fr.' } }, latlng: [47, 8], capitalInfo: { latlng: [46.95, 7.45] } },
+      { name: { common: 'Brazil', official: 'Federative Republic of Brazil' }, flags: { png: 'https://flagcdn.com/w640/br.png', svg: 'https://flagcdn.com/br.svg' }, population: 215313498, capital: ['Brasília'], region: 'Americas', subregion: 'South America', languages: { por: 'Portuguese' }, currencies: { BRL: { name: 'Brazilian real', symbol: 'R$' } }, latlng: [-10, -55], capitalInfo: { latlng: [-15.79, -47.88] } },
+      { name: { common: 'Canada', official: 'Canada' }, flags: { png: 'https://flagcdn.com/w640/ca.png', svg: 'https://flagcdn.com/ca.svg' }, population: 40097761, capital: ['Ottawa'], region: 'Americas', subregion: 'North America', languages: { eng: 'English', fra: 'French' }, currencies: { CAD: { name: 'Canadian dollar', symbol: '$' } }, latlng: [60, -95], capitalInfo: { latlng: [45.42, -75.7] } },
+      { name: { common: 'India', official: 'Republic of India' }, flags: { png: 'https://flagcdn.com/w640/in.png', svg: 'https://flagcdn.com/in.svg' }, population: 1428627663, capital: ['New Delhi'], region: 'Asia', subregion: 'Southern Asia', languages: { hin: 'Hindi', eng: 'English' }, currencies: { INR: { name: 'Indian rupee', symbol: '₹' } }, latlng: [20, 77], capitalInfo: { latlng: [28.61, 77.21] } },
+      { name: { common: 'United States', official: 'United States of America' }, flags: { png: 'https://flagcdn.com/w640/us.png', svg: 'https://flagcdn.com/us.svg' }, population: 334914895, capital: ['Washington, D.C.'], region: 'Americas', subregion: 'North America', languages: { eng: 'English' }, currencies: { USD: { name: 'United States dollar', symbol: '$' } }, latlng: [38, -97], capitalInfo: { latlng: [38.9, -77.04] } },
+      { name: { common: 'United Kingdom', official: 'United Kingdom of Great Britain and Northern Ireland' }, flags: { png: 'https://flagcdn.com/w640/gb.png', svg: 'https://flagcdn.com/gb.svg' }, population: 67736802, capital: ['London'], region: 'Europe', subregion: 'Northern Europe', languages: { eng: 'English' }, currencies: { GBP: { name: 'British pound', symbol: '£' } }, latlng: [54, -2], capitalInfo: { latlng: [51.51, -0.13] } },
+      { name: { common: 'France', official: 'French Republic' }, flags: { png: 'https://flagcdn.com/w640/fr.png', svg: 'https://flagcdn.com/fr.svg' }, population: 68170228, capital: ['Paris'], region: 'Europe', subregion: 'Western Europe', languages: { fra: 'French' }, currencies: { EUR: { name: 'Euro', symbol: '€' } }, latlng: [46, 2], capitalInfo: { latlng: [48.86, 2.35] } },
+      { name: { common: 'Germany', official: 'Federal Republic of Germany' }, flags: { png: 'https://flagcdn.com/w640/de.png', svg: 'https://flagcdn.com/de.svg' }, population: 84482267, capital: ['Berlin'], region: 'Europe', subregion: 'Western Europe', languages: { deu: 'German' }, currencies: { EUR: { name: 'Euro', symbol: '€' } }, latlng: [51, 9], capitalInfo: { latlng: [52.52, 13.4] } },
+      { name: { common: 'Australia', official: 'Commonwealth of Australia' }, flags: { png: 'https://flagcdn.com/w640/au.png', svg: 'https://flagcdn.com/au.svg' }, population: 26638544, capital: ['Canberra'], region: 'Oceania', subregion: 'Australia and New Zealand', languages: { eng: 'English' }, currencies: { AUD: { name: 'Australian dollar', symbol: '$' } }, latlng: [-27, 133], capitalInfo: { latlng: [-35.28, 149.13] } },
+      { name: { common: 'New Zealand', official: 'New Zealand' }, flags: { png: 'https://flagcdn.com/w640/nz.png', svg: 'https://flagcdn.com/nz.svg' }, population: 5223100, capital: ['Wellington'], region: 'Oceania', subregion: 'Australia and New Zealand', languages: { eng: 'English', mri: 'Māori' }, currencies: { NZD: { name: 'New Zealand dollar', symbol: '$' } }, latlng: [-41, 174], capitalInfo: { latlng: [-41.29, 174.78] } },
+      { name: { common: 'Egypt', official: 'Arab Republic of Egypt' }, flags: { png: 'https://flagcdn.com/w640/eg.png', svg: 'https://flagcdn.com/eg.svg' }, population: 112716598, capital: ['Cairo'], region: 'Africa', subregion: 'Northern Africa', languages: { ara: 'Arabic' }, currencies: { EGP: { name: 'Egyptian pound', symbol: '£' } }, latlng: [27, 30], capitalInfo: { latlng: [30.04, 31.24] } },
+      { name: { common: 'South Africa', official: 'Republic of South Africa' }, flags: { png: 'https://flagcdn.com/w640/za.png', svg: 'https://flagcdn.com/za.svg' }, population: 60414495, capital: ['Pretoria'], region: 'Africa', subregion: 'Southern Africa', languages: { eng: 'English', zul: 'Zulu', afr: 'Afrikaans' }, currencies: { ZAR: { name: 'South African rand', symbol: 'R' } }, latlng: [-29, 24], capitalInfo: { latlng: [-25.75, 28.19] } },
+      { name: { common: 'Kenya', official: 'Republic of Kenya' }, flags: { png: 'https://flagcdn.com/w640/ke.png', svg: 'https://flagcdn.com/ke.svg' }, population: 55100586, capital: ['Nairobi'], region: 'Africa', subregion: 'Eastern Africa', languages: { eng: 'English', swa: 'Swahili' }, currencies: { KES: { name: 'Kenyan shilling', symbol: 'Sh' } }, latlng: [1, 38], capitalInfo: { latlng: [-1.29, 36.82] } },
+      { name: { common: 'Morocco', official: 'Kingdom of Morocco' }, flags: { png: 'https://flagcdn.com/w640/ma.png', svg: 'https://flagcdn.com/ma.svg' }, population: 37840044, capital: ['Rabat'], region: 'Africa', subregion: 'Northern Africa', languages: { ara: 'Arabic', ber: 'Berber' }, currencies: { MAD: { name: 'Moroccan dirham', symbol: 'DH' } }, latlng: [32, -5], capitalInfo: { latlng: [34.02, -6.84] } },
+      { name: { common: 'Nigeria', official: 'Federal Republic of Nigeria' }, flags: { png: 'https://flagcdn.com/w640/ng.png', svg: 'https://flagcdn.com/ng.svg' }, population: 223804632, capital: ['Abuja'], region: 'Africa', subregion: 'Western Africa', languages: { eng: 'English' }, currencies: { NGN: { name: 'Nigerian naira', symbol: '₦' } }, latlng: [10, 8], capitalInfo: { latlng: [9.08, 7.4] } },
+      { name: { common: 'South Korea', official: 'Republic of Korea' }, flags: { png: 'https://flagcdn.com/w640/kr.png', svg: 'https://flagcdn.com/kr.svg' }, population: 51712619, capital: ['Seoul'], region: 'Asia', subregion: 'Eastern Asia', languages: { kor: 'Korean' }, currencies: { KRW: { name: 'South Korean won', symbol: '₩' } }, latlng: [37, 127.5], capitalInfo: { latlng: [37.57, 126.98] } },
+      { name: { common: 'Singapore', official: 'Republic of Singapore' }, flags: { png: 'https://flagcdn.com/w640/sg.png', svg: 'https://flagcdn.com/sg.svg' }, population: 5917648, capital: ['Singapore'], region: 'Asia', subregion: 'South-Eastern Asia', languages: { eng: 'English', msa: 'Malay', zho: 'Chinese' }, currencies: { SGD: { name: 'Singapore dollar', symbol: '$' } }, latlng: [1.37, 103.8], capitalInfo: { latlng: [1.35, 103.82] } },
+      { name: { common: 'Thailand', official: 'Kingdom of Thailand' }, flags: { png: 'https://flagcdn.com/w640/th.png', svg: 'https://flagcdn.com/th.svg' }, population: 71801279, capital: ['Bangkok'], region: 'Asia', subregion: 'South-Eastern Asia', languages: { tha: 'Thai' }, currencies: { THB: { name: 'Thai baht', symbol: '฿' } }, latlng: [15, 100], capitalInfo: { latlng: [13.76, 100.5] } },
+      { name: { common: 'United Arab Emirates', official: 'United Arab Emirates' }, flags: { png: 'https://flagcdn.com/w640/ae.png', svg: 'https://flagcdn.com/ae.svg' }, population: 9516871, capital: ['Abu Dhabi'], region: 'Asia', subregion: 'Western Asia', languages: { ara: 'Arabic' }, currencies: { AED: { name: 'UAE dirham', symbol: 'د.إ' } }, latlng: [24, 54], capitalInfo: { latlng: [24.45, 54.38] } },
+      { name: { common: 'Turkey', official: 'Republic of Türkiye' }, flags: { png: 'https://flagcdn.com/w640/tr.png', svg: 'https://flagcdn.com/tr.svg' }, population: 85326000, capital: ['Ankara'], region: 'Asia', subregion: 'Western Asia', languages: { tur: 'Turkish' }, currencies: { TRY: { name: 'Turkish lira', symbol: '₺' } }, latlng: [39, 35], capitalInfo: { latlng: [39.93, 32.86] } },
+      { name: { common: 'Italy', official: 'Italian Republic' }, flags: { png: 'https://flagcdn.com/w640/it.png', svg: 'https://flagcdn.com/it.svg' }, population: 58761146, capital: ['Rome'], region: 'Europe', subregion: 'Southern Europe', languages: { ita: 'Italian' }, currencies: { EUR: { name: 'Euro', symbol: '€' } }, latlng: [42.83, 12.83], capitalInfo: { latlng: [41.9, 12.5] } },
+      { name: { common: 'Spain', official: 'Kingdom of Spain' }, flags: { png: 'https://flagcdn.com/w640/es.png', svg: 'https://flagcdn.com/es.svg' }, population: 48373336, capital: ['Madrid'], region: 'Europe', subregion: 'Southern Europe', languages: { spa: 'Spanish' }, currencies: { EUR: { name: 'Euro', symbol: '€' } }, latlng: [40, -4], capitalInfo: { latlng: [40.42, -3.7] } },
+      { name: { common: 'Norway', official: 'Kingdom of Norway' }, flags: { png: 'https://flagcdn.com/w640/no.png', svg: 'https://flagcdn.com/no.svg' }, population: 5519594, capital: ['Oslo'], region: 'Europe', subregion: 'Northern Europe', languages: { nor: 'Norwegian' }, currencies: { NOK: { name: 'Norwegian krone', symbol: 'kr' } }, latlng: [62, 10], capitalInfo: { latlng: [59.91, 10.75] } },
+      { name: { common: 'Iceland', official: 'Iceland' }, flags: { png: 'https://flagcdn.com/w640/is.png', svg: 'https://flagcdn.com/is.svg' }, population: 393600, capital: ['Reykjavík'], region: 'Europe', subregion: 'Northern Europe', languages: { isl: 'Icelandic' }, currencies: { ISK: { name: 'Icelandic króna', symbol: 'kr' } }, latlng: [65, -18], capitalInfo: { latlng: [64.15, -21.94] } },
+      { name: { common: 'Netherlands', official: 'Kingdom of the Netherlands' }, flags: { png: 'https://flagcdn.com/w640/nl.png', svg: 'https://flagcdn.com/nl.svg' }, population: 17879488, capital: ['Amsterdam'], region: 'Europe', subregion: 'Western Europe', languages: { nld: 'Dutch' }, currencies: { EUR: { name: 'Euro', symbol: '€' } }, latlng: [52.5, 5.75], capitalInfo: { latlng: [52.37, 4.9] } },
+      { name: { common: 'Mexico', official: 'United Mexican States' }, flags: { png: 'https://flagcdn.com/w640/mx.png', svg: 'https://flagcdn.com/mx.svg' }, population: 128455567, capital: ['Mexico City'], region: 'Americas', subregion: 'North America', languages: { spa: 'Spanish' }, currencies: { MXN: { name: 'Mexican peso', symbol: '$' } }, latlng: [23, -102], capitalInfo: { latlng: [19.43, -99.13] } },
+      { name: { common: 'Argentina', official: 'Argentine Republic' }, flags: { png: 'https://flagcdn.com/w640/ar.png', svg: 'https://flagcdn.com/ar.svg' }, population: 46654581, capital: ['Buenos Aires'], region: 'Americas', subregion: 'South America', languages: { spa: 'Spanish' }, currencies: { ARS: { name: 'Argentine peso', symbol: '$' } }, latlng: [-34, -64], capitalInfo: { latlng: [-34.6, -58.38] } },
+      { name: { common: 'Fiji', official: 'Republic of Fiji' }, flags: { png: 'https://flagcdn.com/w640/fj.png', svg: 'https://flagcdn.com/fj.svg' }, population: 936375, capital: ['Suva'], region: 'Oceania', subregion: 'Melanesia', languages: { eng: 'English', fij: 'Fijian', hif: 'Fiji Hindi' }, currencies: { FJD: { name: 'Fijian dollar', symbol: '$' } }, latlng: [-18, 175], capitalInfo: { latlng: [-18.14, 178.44] } }
+    ];
+
+    // --- Application State ---
+    const state = {
+      allCountries: [],
+      filteredCountries: [],
+      activeRegion: 'All',
+      searchQuery: '',
+      visibleCount: 24,
+      tempUnit: 'C', // 'C' or 'F'
+      selectedCountry: null,
+      latestWeatherData: null,
+      usingFallbackCountries: false,
+      usingFallbackWeather: false,
+    };
+
+    // --- DOM Elements ---
+    const els = {
+      themeToggle: document.getElementById('themeToggle'),
+      searchForm: document.getElementById('searchForm'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      regionButtons: document.querySelectorAll('.region-btn'),
+      quickChips: document.querySelectorAll('.quick-chip'),
+      dataSourceBadge: document.getElementById('dataSourceBadge'),
+      resultCountBadge: document.getElementById('resultCountBadge'),
+      loadingGrid: document.getElementById('loadingGrid'),
+      countriesGrid: document.getElementById('countriesGrid'),
+      statusMessage: document.getElementById('statusMessage'),
+      statusIcon: document.getElementById('statusIcon'),
+      statusTitle: document.getElementById('statusTitle'),
+      statusDesc: document.getElementById('statusDesc'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+      loadMoreContainer: document.getElementById('loadMoreContainer'),
+      loadMoreBtn: document.getElementById('loadMoreBtn'),
+      currentYear: document.getElementById('currentYear'),
+
+      // Modal elements
+      weatherModal: document.getElementById('weatherModal'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      modalFlag: document.getElementById('modalFlag'),
+      modalCountryName: document.getElementById('modalCountryName'),
+      modalSubregion: document.getElementById('modalSubregion'),
+      modalCapital: document.getElementById('modalCapital'),
+      modalPopulation: document.getElementById('modalPopulation'),
+      modalCurrency: document.getElementById('modalCurrency'),
+      modalLanguages: document.getElementById('modalLanguages'),
+
+      // Weather elements
+      weatherSourceTag: document.getElementById('weatherSourceTag'),
+      weatherLocationTitle: document.getElementById('weatherLocationTitle'),
+      unitCBtn: document.getElementById('unitCBtn'),
+      unitFBtn: document.getElementById('unitFBtn'),
+      weatherLoading: document.getElementById('weatherLoading'),
+      weatherError: document.getElementById('weatherError'),
+      weatherErrorText: document.getElementById('weatherErrorText'),
+      retryWeatherBtn: document.getElementById('retryWeatherBtn'),
+      weatherContent: document.getElementById('weatherContent'),
+      weatherEmoji: document.getElementById('weatherEmoji'),
+      weatherTemp: document.getElementById('weatherTemp'),
+      weatherCondition: document.getElementById('weatherCondition'),
+      weatherFeelsLike: document.getElementById('weatherFeelsLike'),
+      weatherDayNight: document.getElementById('weatherDayNight'),
+      weatherCoords: document.getElementById('weatherCoords'),
+      weatherHumidity: document.getElementById('weatherHumidity'),
+      weatherWind: document.getElementById('weatherWind'),
+      weatherPressure: document.getElementById('weatherPressure'),
+      weatherPrecip: document.getElementById('weatherPrecip'),
+      forecastStrip: document.getElementById('forecastStrip'),
+    };
+
+    // --- Timeout-Protected Fetch Helper ---
+    async function fetchWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // --- WMO Weather Code Mapping ---
+    function getWeatherInfo(code, isDay = 1) {
+      const map = {
+        0: { label: 'Clear Sky', icon: isDay ? '☀️' : '🌙' },
+        1: { label: 'Mainly Clear', icon: isDay ? '🌤️' : '🌙' },
+        2: { label: 'Partly Cloudy', icon: isDay ? '⛅' : '☁️' },
+        3: { label: 'Overcast', icon: '☁️' },
+        45: { label: 'Fog', icon: '🌫️' },
+        48: { label: 'Rime Fog', icon: '🌫️' },
+        51: { label: 'Light Drizzle', icon: '🌦️' },
+        53: { label: 'Moderate Drizzle', icon: '🌦️' },
+        55: { label: 'Dense Drizzle', icon: '🌧️' },
+        56: { label: 'Freezing Drizzle', icon: '🌧️' },
+        57: { label: 'Heavy Freezing Drizzle', icon: '🌧️' },
+        61: { label: 'Slight Rain', icon: '🌦️' },
+        63: { label: 'Moderate Rain', icon: '🌧️' },
+        65: { label: 'Heavy Rain', icon: '🌧️' },
+        66: { label: 'Freezing Rain', icon: '🌧️' },
+        67: { label: 'Heavy Freezing Rain', icon: '🌧️' },
+        71: { label: 'Slight Snow', icon: '🌨️' },
+        73: { label: 'Moderate Snow', icon: '❄️' },
+        75: { label: 'Heavy Snow', icon: '❄️' },
+        77: { label: 'Snow Grains', icon: '🌨️' },
+        80: { label: 'Rain Showers', icon: '🌦️' },
+        81: { label: 'Moderate Showers', icon: '🌧️' },
+        82: { label: 'Violent Showers', icon: '⛈️' },
+        85: { label: 'Snow Showers', icon: '🌨️' },
+        86: { label: 'Heavy Snow Showers', icon: '❄️' },
+        95: { label: 'Thunderstorm', icon: '⛈️' },
+        96: { label: 'Thunderstorm & Hail', icon: '⛈️' },
+        99: { label: 'Severe Thunderstorm', icon: '⛈️' },
+      };
+      return map[code] || { label: 'Unknown', icon: '🌡️' };
+    }
+
+    // --- Helper Utilities ---
+    function formatNumber(num) {
+      if (typeof num !== 'number') return 'N/A';
+      return num.toLocaleString('en-US');
+    }
+
+    function formatCurrencies(currenciesObj) {
+      if (!currenciesObj || typeof currenciesObj !== 'object') return 'N/A';
+      const list = Object.values(currenciesObj).map((c) =>
+        c.symbol ? `${c.name} (${c.symbol})` : c.name
+      );
+      return list.length ? list.slice(0, 2).join(', ') : 'N/A';
+    }
+
+    function formatLanguages(languagesObj) {
+      if (!languagesObj || typeof languagesObj !== 'object') return 'N/A';
+      const list = Object.values(languagesObj);
+      return list.length ? list.slice(0, 3).join(', ') : 'N/A';
+    }
+
+    function convertTemp(celsius) {
+      if (typeof celsius !== 'number') return '--';
+      if (state.tempUnit === 'F') {
+        return Math.round((celsius * 9) / 5 + 32);
+      }
+      return Math.round(celsius);
+    }
+
+    function debounce(fn, delay = 300) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    // --- Update Data Source Status Badge ---
+    function updateDataSourceBadge() {
+      els.dataSourceBadge.classList.remove('hidden');
+      if (state.usingFallbackCountries) {
+        els.dataSourceBadge.className =
+          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/70';
+        els.dataSourceBadge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Offline / Preview Dataset</span>
+          <button id="retryLiveApiBtn" type="button" class="ml-1 underline hover:text-amber-950 dark:hover:text-amber-100">Retry Live</button>
+        `;
+        const retryBtn = document.getElementById('retryLiveApiBtn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => fetchAllCountries());
+        }
+      } else {
+        els.dataSourceBadge.className =
+          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/70';
+        els.dataSourceBadge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Live REST Countries API</span>
+        `;
+      }
+    }
+
+    // --- Theme Management ---
+    function initTheme() {
+      const saved = localStorage.getItem('geopulse-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    els.themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('geopulse-theme', isDark ? 'dark' : 'light');
+    });
+
+    // --- Loading Skeletons ---
+    function renderSkeletons(count = 8) {
+      els.loadingGrid.innerHTML = Array.from({ length: count })
+        .map(
+          () => `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm animate-pulse">
+            <div class="h-44 bg-slate-200 dark:bg-slate-800"></div>
+            <div class="p-5 space-y-3">
+              <div class="h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded-md"></div>
+              <div class="h-3.5 w-1/2 bg-slate-200 dark:bg-slate-800 rounded-md"></div>
+              <div class="h-3.5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-md"></div>
+              <div class="h-10 w-full bg-slate-200 dark:bg-slate-800 rounded-xl mt-4"></div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+      els.loadingGrid.classList.remove('hidden');
+      els.countriesGrid.classList.add('hidden');
+      els.statusMessage.classList.add('hidden');
+      els.loadMoreContainer.classList.add('hidden');
+    }
+
+    // --- Fetch All Countries on Load (with Resilient Fallback) ---
+    async function fetchAllCountries() {
+      renderSkeletons(8);
+      els.resultCountBadge.textContent = 'Loading countries...';
+
+      let data = null;
+      const endpoints = [REST_COUNTRIES_ALL_URL, REST_COUNTRIES_INDEPENDENT_URL];
+
+      for (const endpoint of endpoints) {
+        try {
+          const result = await fetchWithTimeout(endpoint, 6000);
+          if (Array.isArray(result) && result.length > 0) {
+            data = result;
+            break;
+          }
+        } catch (_err) {
+          // Try next endpoint or fall back cleanly without console errors
+        }
+      }
+
+      if (data) {
+        state.usingFallbackCountries = false;
+        state.allCountries = data.sort((a, b) =>
+          (a.name?.common || '').localeCompare(b.name?.common || '')
+        );
+      } else {
+        // Gracefully load built-in countries when live API is blocked in preview/sandbox
+        state.usingFallbackCountries = true;
+        state.allCountries = [...FALLBACK_COUNTRIES].sort((a, b) =>
+          (a.name?.common || '').localeCompare(b.name?.common || '')
+        );
+      }
+
+      updateDataSourceBadge();
+      applyFilters();
+    }
+
+    // --- Search Handler (Live Local Filter + API Lookup Support) ---
+    async function handleSearch(query) {
+      state.searchQuery = query.trim();
+      state.visibleCount = 24;
+      els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+
+      applyFilters();
+
+      // If live API is available and local filter yielded 0 matches, try REST Countries name search
+      if (
+        !state.usingFallbackCountries &&
+        state.searchQuery.length >= 2 &&
+        state.filteredCountries.length === 0
+      ) {
+        try {
+          const data = await fetchWithTimeout(
+            `${REST_COUNTRIES_NAME_URL}${encodeURIComponent(state.searchQuery)}`,
+            4500
+          );
+          if (Array.isArray(data) && data.length > 0) {
+            state.filteredCountries = data;
+            renderCountries();
+          }
+        } catch (_err) {
+          // Keep standard empty state if 404 or network unavailable
+        }
+      }
+    }
+
+    // --- Apply Region & Search Filters ---
+    function applyFilters() {
+      const q = state.searchQuery.toLowerCase();
+      state.filteredCountries = state.allCountries.filter((country) => {
+        const matchesRegion =
+          state.activeRegion === 'All' || country.region === state.activeRegion;
+        const commonName = (country.name?.common || '').toLowerCase();
+        const officialName = (country.name?.official || '').toLowerCase();
+        const capital = (country.capital?.[0] || '').toLowerCase();
+        const matchesQuery =
+          !q || commonName.includes(q) || officialName.includes(q) || capital.includes(q);
+        return matchesRegion && matchesQuery;
+      });
+      renderCountries();
+    }
+
+    // --- Render Country Cards ---
+    function renderCountries() {
+      els.loadingGrid.classList.add('hidden');
+      const total = state.filteredCountries.length;
+      els.resultCountBadge.textContent = `${total} ${total === 1 ? 'country' : 'countries'} found`;
+
+      if (total === 0) {
+        showStatus(
+          '🔍',
+          'No matching countries found',
+          `We couldn't find any countries matching "${state.searchQuery}"${state.activeRegion !== 'All' ? ` in ${state.activeRegion}` : ''}.`
+        );
+        return;
+      }
+
+      els.statusMessage.classList.add('hidden');
+      els.countriesGrid.classList.remove('hidden');
+
+      const slice = state.filteredCountries.slice(0, state.visibleCount);
+
+      els.countriesGrid.innerHTML = slice
+        .map((country, idx) => {
+          const name = country.name?.common || 'Unknown';
+          const fallbackPlaceholder = `https://placehold.co/600x400/1e293b/f8fafc?text=${encodeURIComponent(name)}`;
+          const flagUrl = country.flags?.svg || country.flags?.png || fallbackPlaceholder;
+          const flagAlt = country.flags?.alt || `Flag of ${name}`;
+          const region = country.region || 'Other';
+          const capital = country.capital?.[0] || 'N/A';
+          const population = formatNumber(country.population);
+          const currency = formatCurrencies(country.currencies);
+          const languages = formatLanguages(country.languages);
+
+          return `
+            <article class="group flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <!-- Flag Container -->
+              <div class="relative h-44 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <img
+                  src="${flagUrl}"
+                  alt="${flagAlt.replace(/"/g, '&quot;')}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackPlaceholder}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900/75 text-white backdrop-blur-sm">
+                  ${region}
+                </span>
+              </div>
+
+              <!-- Card Content -->
+              <div class="p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white mb-3 line-clamp-1" title="${name}">
+                  ${name}
+                </h3>
+
+                <dl class="space-y-1.5 text-sm text-slate-600 dark:text-slate-400 mb-5 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <dt class="font-medium text-slate-500 dark:text-slate-400 shrink-0">Capital:</dt>
+                    <dd class="font-semibold text-slate-800 dark:text-slate-200 text-right truncate">${capital}</dd>
+                  </div>
+                  <div class="flex items-start justify-between gap-2">
+                    <dt class="font-medium text-slate-500 dark:text-slate-400 shrink-0">Population:</dt>
+                    <dd class="font-semibold text-slate-800 dark:text-slate-200 text-right">${population}</dd>
+                  </div>
+                  <div class="flex items-start justify-between gap-2">
+                    <dt class="font-medium text-slate-500 dark:text-slate-400 shrink-0">Currency:</dt>
+                    <dd class="font-semibold text-slate-800 dark:text-slate-200 text-right truncate" title="${currency}">${currency}</dd>
+                  </div>
+                  <div class="flex items-start justify-between gap-2">
+                    <dt class="font-medium text-slate-500 dark:text-slate-400 shrink-0">Languages:</dt>
+                    <dd class="font-semibold text-slate-800 dark:text-slate-200 text-right truncate" title="${languages}">${languages}</dd>
+                  </div>
+                </dl>
+
+                <!-- More Details & Weather Button -->
+                <button
+                  type="button"
+                  data-country-index="${idx}"
+                  class="open-weather-btn w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-600 dark:bg-indigo-950/60 dark:hover:bg-indigo-600 text-indigo-700 hover:text-white dark:text-indigo-300 dark:hover:text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>More Details &amp; Weather</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      // Attach click handlers to buttons
+      document.querySelectorAll('.open-weather-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-country-index'));
+          const country = state.filteredCountries[idx];
+          if (country) openCountryModal(country);
+        });
+      });
+
+      // Toggle Load More button
+      if (state.visibleCount < total) {
+        els.loadMoreContainer.classList.remove('hidden');
+      } else {
+        els.loadMoreContainer.classList.add('hidden');
+      }
+    }
+
+    function showStatus(icon, title, desc) {
+      els.loadingGrid.classList.add('hidden');
+      els.countriesGrid.classList.add('hidden');
+      els.loadMoreContainer.classList.add('hidden');
+      els.statusIcon.textContent = icon;
+      els.statusTitle.textContent = title;
+      els.statusDesc.textContent = desc;
+      els.statusMessage.classList.remove('hidden');
+    }
+
+    // --- Climate-Aware Fallback Weather Generator (used only if Open-Meteo is blocked) ---
+    function generateFallbackWeather(lat, lon) {
+      const now = new Date();
+      const month = now.getUTCMonth(); // 0-11
+      const isNorthern = lat >= 0;
+      // Seasonal shift: northern summer peaks around June/July, southern around Dec/Jan
+      const seasonFactor = Math.cos(((month - (isNorthern ? 6 : 0)) / 12) * 2 * Math.PI);
+      const absLat = Math.abs(lat);
+      const baseTemp = Math.round(29 - absLat * 0.48 + seasonFactor * Math.min(absLat * 0.22, 11));
+      const utcHour = now.getUTCHours();
+      const approxLocalHour = (utcHour + Math.round(lon / 15) + 24) % 24;
+      const isDay = approxLocalHour >= 6 && approxLocalHour < 18 ? 1 : 0;
+
+      const seed = Math.abs(Math.round(lat * 10 + lon * 10));
+      const sampleCodes = [0, 1, 2, 3, 61, 2, 1];
+      const currentCode = sampleCodes[seed % sampleCodes.length];
+
+      const times = [];
+      const maxTemps = [];
+      const minTemps = [];
+      const codes = [];
+
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(now.getTime() + i * 86400000);
+        times.push(d.toISOString().split('T')[0]);
+        const delta = ((seed + i * 3) % 5) - 2;
+        maxTemps.push(baseTemp + 4 + delta);
+        minTemps.push(baseTemp - 4 + delta);
+        codes.push(sampleCodes[(seed + i) % sampleCodes.length]);
+      }
+
+      return {
+        timezone: `UTC${lon >= 0 ? '+' : ''}${Math.round(lon / 15)}`,
+        current: {
+          temperature_2m: baseTemp,
+          apparent_temperature: baseTemp + (absLat < 25 ? 2 : -1),
+          relative_humidity_2m: 45 + (seed % 40),
+          wind_speed_10m: +(6 + (seed % 18) * 0.8).toFixed(1),
+          surface_pressure: 1006 + (seed % 18),
+          precipitation: currentCode >= 60 ? 2.4 : 0,
+          weather_code: currentCode,
+          is_day: isDay,
+        },
+        daily: {
+          time: times,
+          temperature_2m_max: maxTemps,
+          temperature_2m_min: minTemps,
+          weather_code: codes,
+        },
+      };
+    }
+
+    // --- Modal & Live Weather Logic ---
+    function openCountryModal(country) {
+      state.selectedCountry = country;
+      state.latestWeatherData = null;
+
+      const name = country.name?.common || 'Unknown';
+      const fallbackPlaceholder = `https://placehold.co/120x80/1e293b/f8fafc?text=${encodeURIComponent(name.slice(0, 3))}`;
+      const flagUrl = country.flags?.svg || country.flags?.png || fallbackPlaceholder;
+      const capital = country.capital?.[0] || 'N/A';
+
+      els.modalFlag.src = flagUrl;
+      els.modalFlag.onerror = () => {
+        els.modalFlag.onerror = null;
+        els.modalFlag.src = fallbackPlaceholder;
+      };
+      els.modalFlag.alt = `Flag of ${name}`;
+      els.modalCountryName.textContent = name;
+      els.modalSubregion.textContent = [country.region, country.subregion]
+        .filter(Boolean)
+        .join(' • ');
+      els.modalCapital.textContent = capital;
+      els.modalPopulation.textContent = formatNumber(country.population);
+      els.modalCurrency.textContent = formatCurrencies(country.currencies);
+      els.modalLanguages.textContent = formatLanguages(country.languages);
+      els.weatherLocationTitle.textContent =
+        capital !== 'N/A' ? `${capital}, ${name}` : name;
+
+      els.weatherModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+
+      fetchWeatherForCountry(country);
+    }
+
+    function closeCountryModal() {
+      els.weatherModal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    async function fetchWeatherForCountry(country) {
+      els.weatherLoading.classList.remove('hidden');
+      els.weatherError.classList.add('hidden');
+      els.weatherContent.classList.add('hidden');
+
+      // Prefer capitalInfo.latlng, fallback to country latlng
+      const coords =
+        Array.isArray(country.capitalInfo?.latlng) && country.capitalInfo.latlng.length === 2
+          ? country.capitalInfo.latlng
+          : Array.isArray(country.latlng) && country.latlng.length === 2
+          ? country.latlng
+          : null;
+
+      if (!coords) {
+        els.weatherLoading.classList.add('hidden');
+        els.weatherError.classList.remove('hidden');
+        els.weatherErrorText.textContent =
+          'Geographic coordinates are unavailable for this country.';
+        return;
+      }
+
+      const [lat, lon] = coords;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`;
+
+      try {
+        const data = await fetchWithTimeout(url, 6000);
+        state.usingFallbackWeather = false;
+        state.latestWeatherData = { data, lat, lon };
+        renderWeatherUI();
+      } catch (_err) {
+        // Fallback to realistic climate estimate if external API is blocked in preview sandbox
+        state.usingFallbackWeather = true;
+        const fallbackData = generateFallbackWeather(lat, lon);
+        state.latestWeatherData = { data: fallbackData, lat, lon };
+        renderWeatherUI();
+      }
+    }
+
+    function renderWeatherUI() {
+      if (!state.latestWeatherData) return;
+      const { data, lat, lon } = state.latestWeatherData;
+      const current = data.current;
+      const daily = data.daily;
+
+      if (state.usingFallbackWeather) {
+        els.weatherSourceTag.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <span>Estimated Forecast (Offline Preview)</span>
+        `;
+      } else {
+        els.weatherSourceTag.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Live Open-Meteo Forecast</span>
+        `;
+      }
+
+      const weatherMeta = getWeatherInfo(current.weather_code, current.is_day);
+      const unitSymbol = `°${state.tempUnit}`;
+
+      els.weatherEmoji.textContent = weatherMeta.icon;
+      els.weatherTemp.textContent = `${convertTemp(current.temperature_2m)}${unitSymbol}`;
+      els.weatherCondition.textContent = weatherMeta.label;
+      els.weatherFeelsLike.textContent = `Feels like ${convertTemp(current.apparent_temperature)}${unitSymbol} • Timezone: ${data.timezone || 'UTC'}`;
+      els.weatherDayNight.textContent = current.is_day ? '☀️ Daytime' : '🌙 Nighttime';
+      els.weatherCoords.textContent = `Lat: ${lat.toFixed(2)}, Lon: ${lon.toFixed(2)}`;
+
+      els.weatherHumidity.textContent = `${current.relative_humidity_2m ?? '--'}%`;
+      els.weatherWind.textContent = `${current.wind_speed_10m ?? '--'} km/h`;
+      els.weatherPressure.textContent = `${Math.round(current.surface_pressure ?? 0)} hPa`;
+      els.weatherPrecip.textContent = `${current.precipitation ?? 0} mm`;
+
+      // Render 5-day forecast strip
+      if (daily && Array.isArray(daily.time)) {
+        const daysCount = Math.min(5, daily.time.length);
+        els.forecastStrip.innerHTML = Array.from({ length: daysCount })
+          .map((_, i) => {
+            const dateObj = new Date(daily.time[i] + 'T00:00:00');
+            const dayName =
+              i === 0
+                ? 'Today'
+                : dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+            const info = getWeatherInfo(daily.weather_code[i], 1);
+            const maxT = convertTemp(daily.temperature_2m_max[i]);
+            const minT = convertTemp(daily.temperature_2m_min[i]);
+
+            return `
+              <div class="bg-white/10 rounded-2xl p-3 text-center backdrop-blur-sm flex flex-col items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-100">${dayName}</span>
+                <span class="text-2xl my-1.5" title="${info.label}">${info.icon}</span>
+                <div class="text-xs font-bold">
+                  <span>${maxT}°</span>
+                  <span class="text-indigo-200 font-normal ml-1">${minT}°</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      els.weatherLoading.classList.add('hidden');
+      els.weatherError.classList.add('hidden');
+      els.weatherContent.classList.remove('hidden');
+    }
+
+    // --- Event Listeners ---
+    els.searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSearch(els.searchInput.value);
+    });
+
+    els.searchInput.addEventListener(
+      'input',
+      debounce((e) => {
+        handleSearch(e.target.value);
+      }, 250)
+    );
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      els.searchInput.value = '';
+      handleSearch('');
+      els.searchInput.focus();
+    });
+
+    // Quick-search suggestion chips
+    els.quickChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const query = chip.getAttribute('data-quick-search');
+        els.searchInput.value = query;
+        state.activeRegion = 'All';
+        updateRegionButtonStyles();
+        handleSearch(query);
+        document.getElementById('regions').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Region filter buttons
+    function updateRegionButtonStyles() {
+      els.regionButtons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-region') === state.activeRegion;
+        if (isActive) {
+          btn.className =
+            'region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className =
+            'region-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+        }
+      });
+    }
+
+    els.regionButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeRegion = btn.getAttribute('data-region');
+        state.visibleCount = 24;
+        updateRegionButtonStyles();
+        applyFilters();
+      });
+    });
+
+    // Reset filters
+    els.resetFiltersBtn.addEventListener('click', () => {
+      els.searchInput.value = '';
+      state.searchQuery = '';
+      state.activeRegion = 'All';
+      state.visibleCount = 24;
+      els.clearSearchBtn.classList.add('hidden');
+      updateRegionButtonStyles();
+      applyFilters();
+    });
+
+    // Load more
+    els.loadMoreBtn.addEventListener('click', () => {
+      state.visibleCount += 24;
+      renderCountries();
+    });
+
+    // Modal controls
+    els.closeModalBtn.addEventListener('click', closeCountryModal);
+    els.weatherModal.addEventListener('click', (e) => {
+      if (e.target === els.weatherModal) closeCountryModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !els.weatherModal.classList.contains('hidden')) {
+        closeCountryModal();
+      }
+    });
+
+    els.retryWeatherBtn.addEventListener('click', () => {
+      if (state.selectedCountry) fetchWeatherForCountry(state.selectedCountry);
+    });
+
+    // Temperature unit toggle
+    function setTempUnit(unit) {
+      state.tempUnit = unit;
+      if (unit === 'C') {
+        els.unitCBtn.className =
+          'px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 transition';
+        els.unitFBtn.className =
+          'px-3 py-1 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition';
+      } else {
+        els.unitFBtn.className =
+          'px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 transition';
+        els.unitCBtn.className =
+          'px-3 py-1 rounded-lg text-xs font-bold text-white hover:bg-white/10 transition';
+      }
+      renderWeatherUI();
+    }
+
+    els.unitCBtn.addEventListener('click', () => setTempUnit('C'));
+    els.unitFBtn.addEventListener('click', () => setTempUnit('F'));
+
+    // --- Initialize App ---
+    els.currentYear.textContent = new Date().getFullYear();
+    initTheme();
+    fetchAllCountries();
+  </script>
+</body>
+</html>
